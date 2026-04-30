@@ -1,4 +1,4 @@
-from typing import Dict, Literal
+from typing import Any, Dict, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -21,10 +21,21 @@ class PredictionResponse(BaseModel):
 
     class_: int = Field(..., ge=0, le=1, alias="class", description="1 - одобрить, 0 - отказать.")
     decision: Literal["одобрить", "отказать"]
+    model_target: Literal["default_risk"]
+    model_class_meaning: str
     probability_approved: float = Field(..., ge=0, le=1)
     probability_risk: float = Field(..., ge=0, le=1)
     decision_threshold: float
     features: Dict[str, float]
+
+
+class ModelInfoResponse(BaseModel):
+    feature_names: list[str]
+    accuracy: float
+    roc_auc: float
+    threshold: float
+    best_params: Dict[str, Any]
+    dataset_type: str
 
 
 class ErrorResponse(BaseModel):

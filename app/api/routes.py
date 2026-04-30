@@ -1,6 +1,12 @@
 from fastapi import APIRouter, HTTPException
 
-from app.models.schemas import ErrorResponse, HealthResponse, PredictionRequest, PredictionResponse
+from app.models.schemas import (
+    ErrorResponse,
+    HealthResponse,
+    ModelInfoResponse,
+    PredictionRequest,
+    PredictionResponse,
+)
 from app.utils.model_service import ModelNotReadyError, model_service
 
 
@@ -11,6 +17,19 @@ router = APIRouter()
 def health() -> HealthResponse:
     """Вернуть статус сервиса."""
     return HealthResponse(status="ok")
+
+
+@router.get(
+    "/model-info",
+    response_model=ModelInfoResponse,
+    responses={503: {"model": ErrorResponse}},
+)
+def model_info() -> ModelInfoResponse:
+    """Вернуть параметры и качество модели."""
+    try:
+        return model_service.get_model_info()
+    except ModelNotReadyError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 @router.post(
